@@ -7,6 +7,12 @@ services:
       HOMEPAGE_ALLOWED_HOSTS: homelab.home
       # Logs go to journald instead of files under /app/config/logs.
       LOG_TARGETS: stdout
+      # The entrypoint starts as root, fixes ownership and drops to this ID.
+      PUID: "2001"
+      PGID: "2001"
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID]
+    security_opt: [no-new-privileges]
     volumes:
       - /srv/services/homepage/config:/app/config
       - ./config/settings.yaml:/app/config/settings.yaml:ro

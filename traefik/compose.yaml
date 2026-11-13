@@ -2,6 +2,10 @@ services:
   traefik:
     image: docker.io/library/traefik:v3.7.18
     network_mode: host
+    user: "2000:2000"
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges]
     command:
       - --configFile=/etc/traefik/traefik.yml
     volumes:

@@ -8,12 +8,22 @@ services:
       - "${PIHOLE_WEB_BIND:-127.0.0.1:8081}:80/tcp"
     environment:
       TZ: Europe/Brussels
+      # FTL runs as this ID instead of the image's 1000.
+      PIHOLE_UID: "2002"
+      PIHOLE_GID: "2002"
       FTLCONF_webserver_api_password: "${WEBPASSWORD:?Set WEBPASSWORD in secrets.env}"
       # Kept outside /etc/pihole so v6's custom.list migration never touches it.
       FTLCONF_misc_dnsmasq_lines: "addn-hosts=/etc/homelab/custom.list"
       # Port-forwarded queries keep LAN client addresses, which are not local
       # to the container network.
       FTLCONF_dns_listeningMode: "ALL"
+      # The host owns its clock and scheduling; these need SYS_TIME/SYS_NICE.
+      FTLCONF_ntp_sync_active: "false"
+      FTLCONF_misc_nice: "-999"
+    # Starts as root to chown/setcap, then FTL runs as PIHOLE_UID with file
+    # capabilities, which no-new-privileges would block.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, KILL, NET_BIND_SERVICE, SETFCAP, SETGID, SETPCAP, SETUID]
     volumes:
       - /srv/services/pihole/etc-pihole:/etc/pihole
       - ./custom.list:/etc/homelab/custom.list:ro

@@ -32,6 +32,11 @@ marked rebuilt: its mounts, image pins and docs are leftovers from experiments.
   the LAN. A new app needs a route in `traefik/routes.yml` and a record in
   `pihole/custom.list`.
 - **Images:** fully qualified and pinned to a version tag.
+- **Hardening:** every container gets `cap_drop: [ALL]` plus only the capabilities
+  it needs (comment why), and `security_opt: [no-new-privileges]` unless the image
+  relies on file capabilities. Run as a non-root UID: the image's own, or one from
+  the 2000–2099 range allocated in the homelab `stacks` table, via `user:` or the
+  image's own PUID-style switch. Never UID 1000, which is `isaac` on the host.
 - **Logs:** every container logs to journald with tag `compose-<project>.service`;
   Alloy turns that into Loki's `unit` label, no Alloy change needed:
 
@@ -56,15 +61,15 @@ routes file, so start it together with at least one routed stack.
 ### homepage
 
 `homelab.home` → `127.0.0.1:3001`. No secrets (`--env-file /dev/null`).
-State: `/srv/services/homepage/config` (root, skeleton files Homepage generates);
+State: `/srv/services/homepage/config` (UID 2001, skeleton files Homepage generates);
 the YAML in `homepage/config/` is mounted read-only over it. Add a
 `services.yaml` entry when a stack is rebuilt.
 
 ### pihole
 
 DNS on the host's LAN address (TCP/UDP 53); admin UI at `pihole.home` →
-`127.0.0.1:8081`. State: `/srv/services/pihole/etc-pihole` (the image chowns it to
-its own user). Records for `.home` names live in `custom.list`; restart the stack
+`127.0.0.1:8081`. State: `/srv/services/pihole/etc-pihole` (UID 2002; FTL runs as
+`PIHOLE_UID` and the image chowns its files to it). Records for `.home` names live in `custom.list`; restart the stack
 after editing it. Settings passed as `FTLCONF_*` are read-only in the web UI.
 
 `/srv/services/pihole/secrets.env` (root:root 0600):
