@@ -13,7 +13,7 @@ marked rebuilt: its mounts, image pins and docs are leftovers from experiments.
 |---|---|
 | `traefik` | rebuilt |
 | `homepage` | rebuilt |
-| `pihole` | pending (Pi still runs its existing setup) |
+| `pihole` | rebuilt (runs on homelab; Pi is offline) |
 | `loki`, `prometheus`, `grafana` | pending |
 | `home-assistant` | pending |
 | `stremio` | pending |
@@ -59,6 +59,27 @@ routes file, so start it together with at least one routed stack.
 State: `/srv/services/homepage/config` (root, skeleton files Homepage generates);
 the YAML in `homepage/config/` is mounted read-only over it. Add a
 `services.yaml` entry when a stack is rebuilt.
+
+### pihole
+
+DNS on the host's LAN address (TCP/UDP 53); admin UI at `pihole.home` →
+`127.0.0.1:8081`. State: `/srv/services/pihole/etc-pihole` (the image chowns it to
+its own user). Records for `.home` names live in `custom.list`; restart the stack
+after editing it. Settings passed as `FTLCONF_*` are read-only in the web UI.
+
+`/srv/services/pihole/secrets.env` (root:root 0600):
+
+```dotenv
+WEBPASSWORD=<admin password>
+PIHOLE_DNS_BIND=<this host's LAN IPv4>
+# optional, e.g. on a host without Traefik:
+# PIHOLE_WEB_BIND=0.0.0.0:80
+```
+
+The DNS bind has no default so the stack stays host-agnostic: moving it to the Pi
+means copying `etc-pihole`, writing the Pi's `secrets.env` and switching the
+router's DNS. Test with `dig @<ip> homelab.home` and a public name before
+pointing the router at it.
 
 ## Running a stack
 

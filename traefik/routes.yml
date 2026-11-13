@@ -6,9 +6,17 @@ http:
       rule: "Host(`homelab.home`)"
       entryPoints: [web]
       service: homepage
+    pihole:
+      rule: "Host(`pihole.home`)"
+      entryPoints: [web]
+      service: pihole
 
   services:
     homepage:
       loadBalancer:
         servers:
           - url: "http://127.0.0.1:3001"
+    pihole:
+      loadBalancer:
+        servers:
+          - url: "http://127.0.0.1:8081"

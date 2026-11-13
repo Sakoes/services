@@ -1,2 +1,6 @@
 # One entry per rebuilt stack, linking its Traefik .home route.
-- Infrastructure: []
+- Infrastructure:
+    - Pi-hole:
+        icon: pi-hole.png
+        href: http://pihole.home/admin/
+        description: DNS and network-wide ad blocking
