@@ -1,14 +1,22 @@
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false
+
 entryPoints:
   web:
-    address: "192.168.129.31:80"
-    transport:
-      respondingTimeouts:
-        # Drone imagery uploads can take longer than the default read timeout.
-        readTimeout: 0s
+    # All interfaces, so it does not depend on the LAN address; the host
+    # firewall is what exposes port 80.
+    address: ":80"
+  ping:
+    address: "127.0.0.1:8082"
+
+ping:
+  entryPoint: ping
 
 providers:
   file:
     filename: /etc/traefik/routes.yml
+    # Single-file bind mounts miss editor renames; restart to apply route changes.
     watch: false
 
 api:

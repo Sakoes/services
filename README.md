@@ -11,7 +11,8 @@ marked rebuilt: its mounts, image pins and docs are leftovers from experiments.
 
 | Stack | Status |
 |---|---|
-| `traefik`, `homepage` | pending |
+| `traefik` | rebuilt |
+| `homepage` | rebuilt |
 | `pihole` | pending (Pi still runs its existing setup) |
 | `loki`, `prometheus`, `grafana` | pending |
 | `home-assistant` | pending |
@@ -40,6 +41,24 @@ marked rebuilt: its mounts, image pins and docs are leftovers from experiments.
     options:
       tag: compose-<project>.service
   ```
+
+## Stacks
+
+### traefik
+
+Host network, `:80` (LAN-facing, opened by the homelab firewall) and a loopback
+ping endpoint on `127.0.0.1:8082`. No state, no secrets (`--env-file /dev/null`).
+Routes live in `routes.yml`; restart the stack after changing them. Check with
+`curl -fsS http://127.0.0.1:8082/ping` and, for a route,
+`curl -H 'Host: <name>.home' http://127.0.0.1/`. Traefik refuses an empty
+routes file, so start it together with at least one routed stack.
+
+### homepage
+
+`homelab.home` → `127.0.0.1:3001`. No secrets (`--env-file /dev/null`).
+State: `/srv/services/homepage/config` (root, skeleton files Homepage generates);
+the YAML in `homepage/config/` is mounted read-only over it. Add a
+`services.yaml` entry when a stack is rebuilt.
 
 ## Running a stack
 

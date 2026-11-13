@@ -1,12 +1,15 @@
 services:
   traefik:
-    image: traefik:v3.6.0
+    image: docker.io/library/traefik:v3.7.18
     network_mode: host
     command:
       - --configFile=/etc/traefik/traefik.yml
     volumes:
       - ./traefik.yml:/etc/traefik/traefik.yml:ro
       - ./routes.yml:/etc/traefik/routes.yml:ro
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--configFile=/etc/traefik/traefik.yml"]
+      interval: 30s
     logging:
       driver: journald
       options:

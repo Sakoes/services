@@ -5,10 +5,12 @@ services:
       - "127.0.0.1:3001:3000"
     environment:
       HOMEPAGE_ALLOWED_HOSTS: homelab.home
+      # Logs go to journald instead of files under /app/config/logs.
+      LOG_TARGETS: stdout
     volumes:
-      - /srv/services/homepage:/app/config
+      - /srv/services/homepage/config:/app/config
       - ./config/settings.yaml:/app/config/settings.yaml:ro
-      - ./config/dashboard.yaml:/app/config/services.yaml:ro
+      - ./config/services.yaml:/app/config/services.yaml:ro
       - ./config/widgets.yaml:/app/config/widgets.yaml:ro
       - ./config/bookmarks.yaml:/app/config/bookmarks.yaml:ro
     logging:
