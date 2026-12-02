@@ -12,8 +12,10 @@ services:
       PIHOLE_UID: "2002"
       PIHOLE_GID: "2002"
       FTLCONF_webserver_api_password: "${WEBPASSWORD:?Set WEBPASSWORD in secrets.env}"
-      # Kept outside /etc/pihole so v6's custom.list migration never touches it.
-      FTLCONF_misc_dnsmasq_lines: "addn-hosts=/etc/homelab/custom.list"
+      # Every *.home name goes to Traefik on homelab; custom.list holds the
+      # exceptions, which win over the wildcard. Kept outside /etc/pihole so
+      # v6's custom.list migration never touches it.
+      FTLCONF_misc_dnsmasq_lines: "addn-hosts=/etc/homelab/custom.list;address=/home/192.168.50.223"
       # Port-forwarded queries keep LAN client addresses, which are not local
       # to the container network.
       FTLCONF_dns_listeningMode: "ALL"

@@ -1,4 +1,5 @@
 # Local DNS records loaded via addn-hosts; manage these here, not in the web UI.
-# One line per rebuilt stack routed by Traefik on homelab.
-192.168.129.34 homelab.home
-192.168.129.34 pihole.home
+# Every *.home name already resolves to Traefik on homelab (address= wildcard in
+# compose.yaml). Only list .home names that must point somewhere else.
+# Pi-hole's admin UI is served by the Pi itself (PIHOLE_WEB_BIND), not Traefik.
+192.168.50.248 pihole.home

@@ -2,7 +2,8 @@
 
 Independent Compose projects, run manually with rootful Podman. The sibling
 [homelab flake](../homelab) owns Podman, the firewall, per-stack state
-directories and native node-exporter/Alloy. Nothing here starts at boot.
+directories and native node-exporter/Alloy, and starts the stacks listed in its
+`homelab.composeAutostart` at boot (`compose-<stack>.service`); the rest stay manual.
 
 ## Rebuild status
 
@@ -13,7 +14,7 @@ marked rebuilt: its mounts, image pins and docs are leftovers from experiments.
 |---|---|
 | `traefik` | rebuilt |
 | `homepage` | rebuilt |
-| `pihole` | rebuilt (runs on homelab; Pi is offline) |
+| `pihole` | rebuilt (runs on the Pi only) |
 | `loki`, `prometheus`, `grafana` | pending |
 | `home-assistant` | pending |
 | `stremio` | pending |
@@ -29,7 +30,8 @@ marked rebuilt: its mounts, image pins and docs are leftovers from experiments.
   `--env-file /dev/null` so no checkout dotenv is loaded.
 - **Network:** apps listen on `127.0.0.1` (or host network bound to loopback) and are
   reached through Traefik at `<name>.home`. Only Pi-hole (53) and Traefik (80) face
-  the LAN. A new app needs a route in `traefik/routes.yml` and a record in
+  the LAN. Pi-hole resolves every `*.home` name to Traefik on homelab, so a new app
+  only needs a route in `traefik/routes.yml`. Names that must point elsewhere go in
   `pihole/custom.list`.
 - **Images:** fully qualified and pinned to a version tag.
 - **Hardening:** every container gets `cap_drop: [ALL]` plus only the capabilities
@@ -67,24 +69,26 @@ the YAML in `homepage/config/` is mounted read-only over it. Add a
 
 ### pihole
 
-DNS on the host's LAN address (TCP/UDP 53); admin UI at `pihole.home` →
-`127.0.0.1:8081`. State: `/srv/services/pihole/etc-pihole` (UID 2002; FTL runs as
-`PIHOLE_UID` and the image chowns its files to it). Records for `.home` names live in `custom.list`; restart the stack
+Runs on the Pi only (`192.168.50.248`), the LAN's DNS (TCP/UDP 53). There is no
+Traefik on the Pi, so the Pi serves the admin UI at `pihole.home` itself on
+`PIHOLE_WEB_BIND`. State: `/srv/services/pihole/etc-pihole`, a symlink into
+`/var/lib/pihole` on the Pi (UID 2002; FTL runs as `PIHOLE_UID` and the image chowns
+its files to it). Every `*.home` name resolves to Traefik on homelab
+(`192.168.50.223`) via an `address=` wildcard; `custom.list` holds the exceptions,
+which win over it. Restart the stack
 after editing it. Settings passed as `FTLCONF_*` are read-only in the web UI.
 
 `/srv/services/pihole/secrets.env` (root:root 0600):
 
 ```dotenv
 WEBPASSWORD=<admin password>
-PIHOLE_DNS_BIND=<this host's LAN IPv4>
-# optional, e.g. on a host without Traefik:
-# PIHOLE_WEB_BIND=0.0.0.0:80
+PIHOLE_DNS_BIND=192.168.50.248
+PIHOLE_WEB_BIND=192.168.50.248:80
 ```
 
-The DNS bind has no default so the stack stays host-agnostic: moving it to the Pi
-means copying `etc-pihole`, writing the Pi's `secrets.env` and switching the
-router's DNS. Test with `dig @<ip> homelab.home` and a public name before
-pointing the router at it.
+The DNS bind has no default so the stack stays host-agnostic. Test with
+`dig @192.168.50.248 homelab.home` and a public name before pointing the router's
+DHCP DNS at it.
 
 ## Running a stack
 

@@ -1,22 +1,14 @@
 # One router + service per rebuilt stack, backends on 127.0.0.1.
-# Add the matching record to ../pihole/custom.list.
+# Pi-hole resolves every *.home name here, so no DNS record is needed.
 http:
   routers:
     homepage:
       rule: "Host(`homelab.home`)"
       entryPoints: [web]
       service: homepage
-    pihole:
-      rule: "Host(`pihole.home`)"
-      entryPoints: [web]
-      service: pihole
 
   services:
     homepage:
       loadBalancer:
         servers:
           - url: "http://127.0.0.1:3001"
-    pihole:
-      loadBalancer:
-        servers:
-          - url: "http://127.0.0.1:8081"
