@@ -3,5 +3,6 @@
 # compose.yaml). Only list .home names that must point somewhere else.
 # Pi-hole's admin UI is served by the Pi itself (PIHOLE_WEB_BIND), not Traefik.
 192.168.50.248 pihole.home
-# Bare host name, so LAN clients never get the Pi's own 127.0.0.2 alias.
-192.168.50.248 pi
+# Bare host name, so LAN clients never get the Pi's own 127.0.0.2 alias; pi.home
+# too, since clients with "search home" try it first and the wildcard would win.
+192.168.50.248 pi pi.home
