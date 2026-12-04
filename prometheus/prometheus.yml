@@ -29,3 +29,8 @@ scrape_configs:
       - targets: ["127.0.0.1:9100"]
         labels:
           host: homelab
+  - job_name: traefik
+    static_configs:
+      - targets: ["127.0.0.1:8082"]
+        labels:
+          host: homelab

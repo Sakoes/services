@@ -13,6 +13,18 @@ entryPoints:
 ping:
   entryPoint: ping
 
+# Served on the loopback ping entrypoint at /metrics, scraped by Prometheus.
+# Per-service labels are on by default; router labels would duplicate them.
+metrics:
+  prometheus:
+    entryPoint: ping
+    buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5]
+
+# A broken routes file changes no metric: Traefik keeps the last good config
+# and only logs ERR. No colours, so Loki can match that.
+log:
+  noColor: true
+
 providers:
   file:
     # A directory mount, unlike a single-file one, sees editors' rename-on-save,

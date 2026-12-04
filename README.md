@@ -57,7 +57,10 @@ Host network, `:80` (LAN-facing, opened by the homelab firewall) and a loopback
 ping endpoint on `127.0.0.1:8082`. No state, no secrets (`--env-file /dev/null`).
 Routes live in `dynamic/routes.yml`; the whole directory is mounted and watched, so
 edits apply live (check `journalctl CONTAINER_TAG=compose-traefik.service` for
-parse errors). Only `traefik.yml` or `compose.yaml` changes need a restart. Check
+parse errors; a broken file keeps the last good routes and fires the "Traefik logged
+errors" alert). Only `traefik.yml` or `compose.yaml` changes need a restart.
+Prometheus metrics are served on the ping entrypoint at `/metrics` and shown on the
+Grafana "Homelab Traefik" dashboard. Check
 with `curl -fsS http://127.0.0.1:8082/ping` and, for a route,
 `curl -H 'Host: <name>.home' http://127.0.0.1/`.
 

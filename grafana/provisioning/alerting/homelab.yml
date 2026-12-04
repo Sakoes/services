@@ -67,7 +67,7 @@ groups:
         refId: A
         expr: (1 - up{host="homelab"}) or absent(up{host="homelab",job="node"}) or
           absent(up{host="homelab",job="prometheus"}) or absent(up{host="homelab",job="alloy"})
-          or absent(up{host="homelab",job="loki"})
+          or absent(up{host="homelab",job="loki"}) or absent(up{host="homelab",job="traefik"})
         instant: true
         range: false
         intervalMs: 30000
@@ -192,6 +192,52 @@ groups:
       description: Data has been lost. Restore Loki delivery and inspect Alloy errors.
         Positions are not delivery acknowledgements; never delete checkpoints as routine
         recovery.
+    labels:
+      host: homelab
+      severity: warning
+    isPaused: false
+  - uid: homelab-traefik-errors
+    title: Traefik logged errors
+    condition: B
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: loki
+      model:
+        refId: A
+        expr: sum(count_over_time({host="homelab",job="journal",unit="compose-traefik.service"}
+          |= " ERR " [5m]))
+        queryType: instant
+        instant: true
+    - refId: B
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: threshold
+        expression: A
+        conditions:
+        - type: query
+          evaluator:
+            type: gt
+            params:
+            - 0
+          operator:
+            type: and
+          reducer:
+            type: last
+    noDataState: OK
+    execErrState: Alerting
+    for: 0s
+    annotations:
+      summary: Traefik logged errors
+      description: Usually a broken file in traefik/dynamic/. Traefik keeps serving
+        the last good routes, so new or edited routes are not live. See the Traefik
+        dashboard's log panel.
     labels:
       host: homelab
       severity: warning
