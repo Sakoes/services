@@ -4,3 +4,7 @@
         icon: pi-hole.png
         href: http://pihole.home/admin/
         description: DNS and network-wide ad blocking
+    - Grafana:
+        icon: grafana.png
+        href: http://grafana.home/
+        description: Host metrics, logs and alerts

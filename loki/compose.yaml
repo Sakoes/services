@@ -1,9 +1,12 @@
-version: "3"
 services:
   loki:
     image: docker.io/grafana/loki:3.7.8@sha256:1107dd5274e0ada47e42472b7a7e71f3b2a2fe878878108f3e2f9e51528f0193
+    # Host network so native Alloy and Grafana reach it on 127.0.0.1:3100;
+    # loki.yml binds every listener to loopback.
     network_mode: host
-    user: "10001:10001"
+    user: "2003:2003"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges]
     command:
       - -config.file=/etc/loki/loki.yml
       - -target=all

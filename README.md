@@ -15,7 +15,7 @@ marked rebuilt: its mounts, image pins and docs are leftovers from experiments.
 | `traefik` | rebuilt |
 | `homepage` | rebuilt |
 | `pihole` | rebuilt (runs on the Pi only) |
-| `loki`, `prometheus`, `grafana` | pending |
+| `loki`, `prometheus`, `grafana` | rebuilt |
 | `home-assistant` | pending |
 | `stremio` | pending |
 | `nodeodm`, `webodm` | pending |
@@ -89,6 +89,41 @@ PIHOLE_WEB_BIND=192.168.50.248:80
 The DNS bind has no default so the stack stays host-agnostic. Test with
 `dig @192.168.50.248 homelab.home` and a public name before pointing the router's
 DHCP DNS at it.
+
+### loki
+
+Host network, every listener on loopback (`127.0.0.1:3100` HTTP, `:9096` gRPC),
+no authentication, so never route it through Traefik. Native Alloy pushes the
+journal to it. No secrets (`--env-file /dev/null`). State:
+`/srv/services/loki/data` (UID 2003): chunks, TSDB index, WAL, compactor;
+72h retention. Check with `curl -fsS http://127.0.0.1:3100/ready`.
+
+### prometheus
+
+Host network, `127.0.0.1:9090`, not routed through Traefik. Scrapes itself,
+Loki and the native Alloy (`:12345`) and node-exporter (`:9100`). No secrets
+(`--env-file /dev/null`). State: `/srv/services/prometheus/data` (UID 2004);
+7d / 20GB retention, whichever comes first. Check with
+`curl -fsS http://127.0.0.1:9090/-/ready` and `/api/v1/targets`.
+
+### grafana
+
+`grafana.home` → `127.0.0.1:3002` (host network, to reach Prometheus and Loki on
+loopback). Datasources, the Infrastructure dashboards and alert rules are
+provisioned read-only from this checkout; alerts evaluate but have no
+notification channel. State: `/srv/services/grafana/data` (UID 2005, SQLite DB
+and plugins). Check with `curl -fsS http://127.0.0.1:3002/api/health`.
+
+`/srv/services/grafana/secrets.env` (root:root 0600):
+
+```dotenv
+GF_SECURITY_ADMIN_USER=<admin user>
+GF_SECURITY_ADMIN_PASSWORD=<admin password>
+GF_SECURITY_SECRET_KEY=<stable random key, e.g. openssl rand -hex 32>
+```
+
+The admin credentials only seed a new database; change the password in the UI
+afterwards. Never rotate the secret key: it encrypts stored datasource secrets.
 
 ## Running a stack
 

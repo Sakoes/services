@@ -6,9 +6,17 @@ http:
       rule: "Host(`homelab.home`)"
       entryPoints: [web]
       service: homepage
+    grafana:
+      rule: "Host(`grafana.home`)"
+      entryPoints: [web]
+      service: grafana
 
   services:
     homepage:
       loadBalancer:
         servers:
           - url: "http://127.0.0.1:3001"
+    grafana:
+      loadBalancer:
+        servers:
+          - url: "http://127.0.0.1:3002"

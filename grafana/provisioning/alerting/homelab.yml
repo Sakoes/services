@@ -48,9 +48,8 @@ groups:
     for: 5m
     annotations:
       summary: Host filesystem above 85% used
-      description: 'Inspect df -h /var/lib, inodes and log growth. Loki has no byte
-        quota or flood-stage eviction. Reduce collection safely; never delete chunks/checkpoints.
-        See README.md: Monitoring.'
+      description: Inspect df -h / /srv/services, inodes and log growth. Loki has
+        no byte quota; reduce collection or retention, never delete chunks or the WAL.
     labels:
       host: homelab
       severity: warning
@@ -99,7 +98,6 @@ groups:
       summary: Scrape target unavailable or missing
       description: Inspect Prometheus /targets, loopback listeners and systemctl status.
         A healthy scrape proves neither Loki readiness/query success nor log delivery.
-        See service-repo README.md (Acceptance gates and rollback).
     labels:
       host: homelab
       severity: warning

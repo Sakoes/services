@@ -1,16 +1,18 @@
-version: "3"
 services:
   prometheus:
     image: quay.io/prometheus/prometheus:v3.15.1
+    # Host network to scrape native node-exporter and Alloy on loopback.
     network_mode: host
-    user: "65534:65534"
+    user: "2004:2004"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges]
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
       - --web.listen-address=127.0.0.1:9090
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - /srv/services/prometheus:/prometheus
+      - /srv/services/prometheus/data:/prometheus
     logging:
       driver: journald
       options:
