@@ -94,6 +94,29 @@ The DNS bind has no default so the stack stays host-agnostic. Test with
 `dig @192.168.50.248 homelab.home` and a public name before pointing the router's
 DHCP DNS at it.
 
+Blocklists and the allowlist live in Pi-hole's `gravity.db`, not in this repo, so
+record every change here. Adblock-format URLs (Pi-hole v6 blocks subdomains too):
+
+| List | URL | State |
+|---|---|---|
+| Hagezi Multi Pro (ads, tracking, telemetry) | `https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.txt` | enabled |
+| Hagezi TIF, full (malware, phishing) | `https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/tif.txt` | enabled |
+| StevenBlack hosts | `https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts` | disabled, superseded by Pro |
+
+Exact allowlist entries (each is blocked by Pro):
+
+| Domain | Why |
+|---|---|
+| `inventory.mtech.supercell.com` | Clash Royale shop and offers |
+| `androidtvwatsonfe-pa.googleapis.com` | Google TV home screen rows |
+| `androidtvchannels-pa.googleapis.com` | Google TV home screen channels |
+
+Avoid stacking aggressive lists or vendor "native tracker" lists: earlier extra
+lists broke casting and Clash Royale. When something breaks, filter the query log
+on that device's IP, find the blocked domain and allowlist it here and in Pi-hole
+(`pihole allow <domain> --comment "<reason>"`; comments reject `;` and `/`).
+After changing lists, run `pihole -g` in the container.
+
 ### loki
 
 Host network, every listener on loopback (`127.0.0.1:3100` HTTP, `:9096` gRPC),
