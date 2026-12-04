@@ -31,7 +31,7 @@ marked rebuilt: its mounts, image pins and docs are leftovers from experiments.
 - **Network:** apps listen on `127.0.0.1` (or host network bound to loopback) and are
   reached through Traefik at `<name>.home`. Only Pi-hole (53) and Traefik (80) face
   the LAN. Pi-hole resolves every `*.home` name to Traefik on homelab, so a new app
-  only needs a route in `traefik/routes.yml`. Names that must point elsewhere go in
+  only needs a route in `traefik/dynamic/routes.yml`. Names that must point elsewhere go in
   `pihole/custom.list`.
 - **Images:** fully qualified and pinned to a version tag.
 - **Hardening:** every container gets `cap_drop: [ALL]` plus only the capabilities
@@ -55,10 +55,11 @@ marked rebuilt: its mounts, image pins and docs are leftovers from experiments.
 
 Host network, `:80` (LAN-facing, opened by the homelab firewall) and a loopback
 ping endpoint on `127.0.0.1:8082`. No state, no secrets (`--env-file /dev/null`).
-Routes live in `routes.yml`; restart the stack after changing them. Check with
-`curl -fsS http://127.0.0.1:8082/ping` and, for a route,
-`curl -H 'Host: <name>.home' http://127.0.0.1/`. Traefik refuses an empty
-routes file, so start it together with at least one routed stack.
+Routes live in `dynamic/routes.yml`; the whole directory is mounted and watched, so
+edits apply live (check `journalctl CONTAINER_TAG=compose-traefik.service` for
+parse errors). Only `traefik.yml` or `compose.yaml` changes need a restart. Check
+with `curl -fsS http://127.0.0.1:8082/ping` and, for a route,
+`curl -H 'Host: <name>.home' http://127.0.0.1/`.
 
 ### homepage
 

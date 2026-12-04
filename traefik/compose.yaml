@@ -10,7 +10,7 @@ services:
       - --configFile=/etc/traefik/traefik.yml
     volumes:
       - ./traefik.yml:/etc/traefik/traefik.yml:ro
-      - ./routes.yml:/etc/traefik/routes.yml:ro
+      - ./dynamic:/etc/traefik/dynamic:ro
     healthcheck:
       test: ["CMD", "traefik", "healthcheck", "--configFile=/etc/traefik/traefik.yml"]
       interval: 30s

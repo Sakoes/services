@@ -15,9 +15,10 @@ ping:
 
 providers:
   file:
-    filename: /etc/traefik/routes.yml
-    # Single-file bind mounts miss editor renames; restart to apply route changes.
-    watch: false
+    # A directory mount, unlike a single-file one, sees editors' rename-on-save,
+    # so route changes apply without a restart.
+    directory: /etc/traefik/dynamic
+    watch: true
 
 api:
   dashboard: false
